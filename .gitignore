@@ -1,0 +1,12 @@
+# Ejecutables y artefactos de compilación
+*.exe
+*.out
+*.o
+*.obj
+
+# Configuración del editor
+.vscode/
+
+# Archivos temporales del sistema
+Thumbs.db
+.DS_Store

@@ -1,0 +1,7 @@
+# Normalización de finales de línea
+* text=auto eol=lf
+
+# Archivos binarios
+*.png binary
+*.pdf binary
+*.exe binary
