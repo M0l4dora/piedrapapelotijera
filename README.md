@@ -52,8 +52,8 @@ g++ -std=c++11 src/main.cpp -o src/piedrapapelotijera.exe
 .\src\piedrapapelotijera.exe
 ```
 
-Ejecutar **desde la raíz del repositorio**, ya que la ruta de persistencia es
-relativa: `data/historial_partidas.txt`.
+Ejecutar desde la raíz del repositorio; también funciona ejecutándolo desde `src/`.
+La ruta de persistencia se resuelve automáticamente a `data/historial_partidas.txt`.
 
 ## Cómo jugar
 

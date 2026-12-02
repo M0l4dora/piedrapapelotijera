@@ -1,4 +1,4 @@
-/*
+﻿/*
    ====================================================================
    Materia: Laboratorio de Programación (LPR) — 5° Año
    Institución: E.E.S.T. N° 1 "Eduardo Ader" — Vicente López
@@ -19,11 +19,50 @@
 #include <string>
 #include <cstdlib>
 #include <ctime>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/types.h>
+#endif
 
 using namespace std;
 
-// Archivo de persistencia en disco (no volátil)
-const string kArchivoHistorial = "data/historial_partidas.txt";
+// Nombre del archivo de persistencia en disco (no volátil)
+const string kNombreArchivoHistorial = "historial_partidas.txt";
+
+// Devuelve true si 'dir' es un directorio existente
+bool dirExiste(const string& dir) {
+    struct stat s;
+    return stat(dir.c_str(), &s) == 0 && (s.st_mode & S_IFDIR);
+}
+
+// Crea el directorio si no existe
+void crearDir(const string& dir) {
+    if (dir.empty() || dirExiste(dir)) return;
+#ifdef _WIN32
+    _mkdir(dir.c_str());
+#else
+    mkdir(dir.c_str(), 0777);
+#endif
+}
+
+// Ruta robusta al archivo de historial:
+//  - data/ relativo al directorio de trabajo actual, o
+//  - ../data/ (cuando se ejecuta el .exe desde dentro de src/)
+// No depende de que el .exe se ejecute desde la raíz del repositorio.
+string rutaHistorial() {
+    string dataDir;
+    if (dirExiste("data")) {
+        dataDir = "data";
+    } else if (dirExiste("../data")) {
+        dataDir = "../data";
+    } else {
+        dataDir = "data";
+        crearDir(dataDir);
+    }
+    return dataDir + "/" + kNombreArchivoHistorial;
+}
 
 // 1. Estructura de datos para representar una partida
 struct Partida {
@@ -132,10 +171,10 @@ void jugarPartida(int& contadorID) {
 // Función para ESCRIBIR en el archivo de texto en disco
 void guardarEnDisco(const Partida& p) {
     // ios::app permite agregar al final sin borrar partidas anteriores
-    ofstream archivo(kArchivoHistorial, ios::app);
+    ofstream archivo(rutaHistorial(), ios::app);
 
     if (!archivo.is_open()) {
-        cerr << "[ERROR] No se pudo abrir el archivo para guardar la partida." << endl;
+        std::cerr << "[ERROR] No se pudo abrir el archivo para guardar la partida." << endl;
         return;
     }
 
@@ -152,7 +191,7 @@ void guardarEnDisco(const Partida& p) {
 
 // Función para LEER el historial persistido desde el archivo
 void leerHistorialDisco() {
-    ifstream archivo(kArchivoHistorial);
+    ifstream archivo(rutaHistorial());
 
     if (!archivo.is_open()) {
         cout << "\n[AVISO] Aun no existen partidas guardadas en disco." << endl;
